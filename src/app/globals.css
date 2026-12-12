@@ -1,26 +1,118 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Tokens do Design System — ver docs/03-design-system.md */
+@theme {
+  --color-grafite: #20202b;
+  --color-grafite-700: #3b3946;
+  --color-grafite-500: #55525f;
+  --color-grafite-300: #8a8794;
+  --color-areia: #e7e3da;
+  --color-linha: #d9d4ca;
+  --color-off-white: #f4f0e8;
+  --color-papel: #fbf9f4;
+  --color-violeta-tinta: #544cc0;
+  --color-violeta-tinta-hover: #463faa;
+  --color-violeta: #7770d8;
+  --color-lavanda: #b9b5f3;
+  --color-lavanda-claro: #e6e4fb;
+  --color-lima: #d6e65b;
+  --color-lima-hover: #c7d84a;
+  --color-lima-claro: #eef4c2;
+  --color-alerta: #f2a93b;
+  --color-alerta-claro: #fce8c4;
+  --color-alerta-texto: #7a4a05;
+  --color-erro: #d8464b;
+  --color-erro-claro: #fbdcdc;
+  --color-erro-texto: #a8262b;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--fonte-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--fonte-dm-sans), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-dura-sm: 2px 2px 0 var(--color-grafite);
+  --shadow-dura-md: 4px 4px 0 var(--color-grafite);
+  --shadow-dura-lg: 6px 6px 0 var(--color-grafite);
+
+  --ease-marca: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-crescer: crescer 0.7s var(--ease-marca) both;
+  --animate-entrar: entrar 0.2s var(--ease-marca) both;
+  --animate-pizza: pizza 2.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  --animate-brilho: brilho 1.4s linear infinite;
+
+  @keyframes crescer {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes entrar {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pizza {
+    0% { stroke-dasharray: 0 200; }
+    85%, 100% { stroke-dasharray: 113.1 200; }
+  }
+  @keyframes brilho {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    background: var(--color-off-white);
+    color: var(--color-grafite);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+    min-height: 100dvh;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-violeta-tinta);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-lima);
+    color: var(--color-grafite);
+  }
+}
+
+@layer utilities {
+  .esqueleto {
+    background: linear-gradient(90deg, var(--color-areia) 30%, var(--color-off-white) 50%, var(--color-areia) 70%);
+    background-size: 200% 100%;
+    animation: var(--animate-brilho);
+  }
+  .listrado-alerta {
+    background: repeating-linear-gradient(135deg, var(--color-alerta) 0 6px, #f5bc63 6px 12px);
+  }
+  .hachurado {
+    background: repeating-linear-gradient(45deg, var(--color-papel) 0 3px, var(--color-grafite-300) 3px 5px);
+  }
+}
+
+/* Movimento reduzido: pelo sistema operacional ou pela preferência do perfil */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+[data-movimento="reduzido"] *,
+[data-movimento="reduzido"] *::before,
+[data-movimento="reduzido"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
