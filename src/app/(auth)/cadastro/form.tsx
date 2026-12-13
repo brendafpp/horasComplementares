@@ -5,7 +5,9 @@ import { useActionState, useState } from "react";
 import { Botao } from "@/components/ui/botao";
 import { Ajuda, Campo, classeEntrada, MensagemErro, Rotulo } from "@/components/ui/campo";
 import { Aviso } from "@/components/ui/indicadores";
+import { hojeISO } from "@/lib/datas";
 import { formatarHoras } from "@/lib/regras/formato";
+import { listarSemestresFuturos } from "@/lib/regras/semestres";
 import type { Curso } from "@/lib/regras/tipos";
 import { cadastrar, type EstadoForm } from "../acoes";
 import { CampoSenha } from "../campo-senha";
@@ -83,6 +85,29 @@ export function FormCadastro({ cursos }: { cursos: Curso[] }) {
         <MensagemErro id="curso-erro">{estado.erros?.curso}</MensagemErro>
       </div>
 
+      <div className="flex flex-col gap-1.5">
+        <Rotulo htmlFor="formatura">Previsão de formatura</Rotulo>
+        <select
+          id="formatura"
+          name="formatura"
+          required
+          defaultValue={estado.valores?.formatura ?? ""}
+          aria-invalid={estado.erros?.formatura ? true : undefined}
+          aria-describedby="formatura-erro"
+          className={classeEntrada}
+        >
+          <option value="" disabled>
+            Semestre em que pretende se formar
+          </option>
+          {listarSemestresFuturos(hojeISO()).map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <MensagemErro id="formatura-erro">{estado.erros?.formatura}</MensagemErro>
+      </div>
+
       <CampoSenha erro={estado.erros?.senha} placeholder="Mínimo de 8 caracteres" autoComplete="new-password" />
 
       <Botao type="submit" carregando={enviando} disabled={enviando}>
@@ -94,7 +119,12 @@ export function FormCadastro({ cursos }: { cursos: Curso[] }) {
           Entrar
         </Link>
       </p>
-      <p className="text-center text-xs text-grafite-500">Ferramenta independente, sem vínculo com a instituição.</p>
+      <p className="text-center text-xs text-grafite-500">
+        Ferramenta independente, sem vínculo com a instituição. ·{" "}
+        <Link href="/privacidade" className="underline underline-offset-2">
+          Privacidade
+        </Link>
+      </p>
     </form>
   );
 }

@@ -7,7 +7,8 @@ import { Aviso, BarraCategoria, BarraGeral, Etiqueta, EtiquetaComprovante, Etiqu
 import { LogoO } from "@/components/ui/marca";
 import { contexto } from "@/lib/dados";
 import { MarcarBoasVindas } from "./marcar-boas-vindas";
-import { diaEMes } from "@/lib/datas";
+import { diaEMes, hojeISO } from "@/lib/datas";
+import { contarSemestres, semestreDaData } from "@/lib/regras/semestres";
 import { formatarHoras } from "@/lib/regras/formato";
 
 export const metadata: Metadata = { title: "Painel" };
@@ -121,6 +122,8 @@ export default async function PaginaPainel() {
           </dl>
         </div>
       </section>
+
+      <MetaFormatura formatura={perfil.formatura} restante={resumo.restante} />
 
       {atividades.length === 0 ? (
         !boasVindas && (
@@ -337,6 +340,49 @@ function PrimeirosPassos() {
       <BotaoLink href="/atividades/nova" variante="destaque" className="self-start">
         <IconeMais tamanho={18} /> Adicionar primeira atividade
       </BotaoLink>
+    </section>
+  );
+}
+
+/** Ritmo necessário até a previsão de formatura. */
+function MetaFormatura({ formatura, restante }: { formatura: string | null; restante: number }) {
+  if (restante <= 0) return null;
+  if (!formatura) {
+    return (
+      <Link href="/perfil" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-dashed border-grafite bg-papel px-5 py-4 hover:bg-lavanda-claro">
+        <span className="text-[15px]">
+          <b>Quando você se forma?</b> Informe a previsão no perfil e veja quantas horas precisa somar por semestre.
+        </span>
+        <span className="font-display text-sm font-bold text-violeta-tinta underline underline-offset-4">Definir no perfil</span>
+      </Link>
+    );
+  }
+  const atual = semestreDaData(hojeISO());
+  const semestres = contarSemestres(atual, formatura);
+  if (semestres === 0) {
+    return (
+      <Aviso tipo="alerta" titulo={`A previsão de formatura (${formatura}) já passou.`} acao={<Link href="/perfil" className="font-bold text-violeta-tinta underline underline-offset-4">Atualizar no perfil</Link>}>
+        Ainda faltam {formatarHoras(restante)} para fechar a carga do curso.
+      </Aviso>
+    );
+  }
+  const ritmo = restante / semestres;
+  return (
+    <section aria-label="Meta até a formatura" className="grid grid-cols-3 overflow-hidden rounded-lg border-2 border-grafite bg-papel">
+      <div className="flex flex-col gap-0.5 border-r-2 border-grafite px-4 py-3.5 sm:px-5">
+        <span className="text-[13px] text-grafite-500">Formatura</span>
+        <b className="font-display text-2xl sm:text-3xl">{formatura}</b>
+      </div>
+      <div className="flex flex-col gap-0.5 border-r-2 border-grafite px-4 py-3.5 sm:px-5">
+        <span className="text-[13px] text-grafite-500">Semestres</span>
+        <b className="font-display text-2xl sm:text-3xl">{semestres}</b>
+        <span className="text-xs text-grafite-500">contando o atual</span>
+      </div>
+      <div className="flex flex-col gap-0.5 bg-lavanda-claro px-4 py-3.5 sm:px-5">
+        <span className="text-[13px] text-grafite-700">Ritmo</span>
+        <b className="font-display text-2xl text-violeta-tinta sm:text-3xl">{formatarHoras(Math.ceil(ritmo * 2) / 2)}</b>
+        <span className="text-xs text-grafite-700">por semestre</span>
+      </div>
     </section>
   );
 }

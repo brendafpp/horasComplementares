@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AcoesAtividade, AnexarCertificado } from "@/components/atividades/acoes-atividade";
-import { classeBotao } from "@/components/ui/botao";
-import { IconeBaixar, IconeOlho, IconeVoltar } from "@/components/ui/icones";
+import { VerCertificado } from "@/components/atividades/ver-certificado";
+import { IconeVoltar } from "@/components/ui/icones";
 import { Aviso, BarraCategoria, Etiqueta, EtiquetaSituacao } from "@/components/ui/indicadores";
 import { contexto, urlCertificado } from "@/lib/dados";
 import { formatarData, formatarPeriodo } from "@/lib/datas";
@@ -108,16 +108,7 @@ export default async function PaginaAtividade({ params }: { params: Promise<{ id
                   </div>
                 </div>
                 {urlVer ? (
-                  <div className="flex flex-wrap gap-3">
-                    <a href={urlVer} target="_blank" rel="noopener noreferrer" className={classeBotao("primario")}>
-                      <IconeOlho tamanho={18} /> Ver
-                    </a>
-                    {urlBaixar && (
-                      <a href={urlBaixar} className={classeBotao("secundario")}>
-                        <IconeBaixar tamanho={18} /> Baixar
-                      </a>
-                    )}
-                  </div>
+                  <VerCertificado url={urlVer} urlBaixar={urlBaixar} mime={cert.mime} nome={cert.nomeOriginal} />
                 ) : (
                   <Aviso tipo="erro">Não conseguimos gerar o link do arquivo agora. Recarregue a página para tentar de novo.</Aviso>
                 )}

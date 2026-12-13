@@ -25,6 +25,26 @@ export function listarSemestres(hojeIso: string, desde = PRIMEIRO_ANO_SEMESTRES)
   return lista.reverse();
 }
 
+/** Semestres do atual até `anos` anos à frente, em ordem crescente (para a previsão de formatura). */
+export function listarSemestresFuturos(hojeIso: string, anos = 7): string[] {
+  const atual = semestreDaData(hojeIso);
+  const ano = Number(atual.slice(0, 4));
+  const lista: string[] = [];
+  for (let a = ano; a <= ano + anos; a++) {
+    for (const p of [1, 2]) {
+      const s = `${a}.${p}`;
+      if (s >= atual) lista.push(s);
+    }
+  }
+  return lista;
+}
+
+/** Quantos semestres de `de` até `ate`, contando os dois. 0 se `ate` já passou. */
+export function contarSemestres(de: string, ate: string): number {
+  const n = (s: string) => Number(s.slice(0, 4)) * 2 + (s.endsWith(".2") ? 1 : 0);
+  return Math.max(0, n(ate) - n(de) + 1);
+}
+
 /** Primeiro e último dia cobertos pelos semestres marcados. */
 export function periodoDosSemestres(semestres: string[]): { inicio: string; fim: string } | null {
   const ordenados = [...semestres].filter(semestreValido).sort();

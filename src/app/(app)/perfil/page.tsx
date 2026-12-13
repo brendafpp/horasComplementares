@@ -5,7 +5,8 @@ import { IconeSair } from "@/components/ui/icones";
 import { Aviso } from "@/components/ui/indicadores";
 import { contexto, listarCursos } from "@/lib/dados";
 import { formatarHoras } from "@/lib/regras/formato";
-import { FormPerfil, FormSenha } from "./forms";
+import Link from "next/link";
+import { FormExcluirConta, FormPerfil, FormSenha } from "./forms";
 
 export const metadata: Metadata = { title: "Meu perfil" };
 
@@ -37,6 +38,7 @@ export default async function PaginaPerfil({ searchParams }: { searchParams: Pro
             cursos={cursos}
             reduzirMovimento={!!perfil.preferencias.reduzirMovimento}
             totalAtual={resumo.totalContabilizado}
+            formatura={perfil.formatura}
           />
         </section>
 
@@ -66,6 +68,20 @@ export default async function PaginaPerfil({ searchParams }: { searchParams: Pro
               <IconeSair tamanho={18} /> Sair da conta
             </Botao>
           </form>
+
+          <section aria-labelledby="t-privacidade" className="flex flex-col gap-3 rounded-lg border-2 border-dashed border-erro-texto bg-papel p-5 sm:p-6">
+            <h2 id="t-privacidade" className="text-[22px] font-bold">
+              Privacidade e dados
+            </h2>
+            <p className="text-sm leading-relaxed text-grafite-700">
+              Você pode apagar sua conta e tudo que ela guarda a qualquer momento.{" "}
+              <Link href="/privacidade" className="font-bold text-violeta-tinta underline underline-offset-4">
+                Ver a política de privacidade
+              </Link>
+              .
+            </p>
+            <FormExcluirConta />
+          </section>
         </div>
       </div>
     </div>

@@ -33,6 +33,8 @@ export type Perfil = {
   nomeCompleto: string;
   primeiroNome: string;
   curso: Curso | null;
+  /** Previsão de formatura, ex.: "2027.2". */
+  formatura: string | null;
   preferencias: { reduzirMovimento?: boolean; boasVindasVistas?: boolean };
 };
 
@@ -112,7 +114,7 @@ export const perfilAtual = cache(async (): Promise<Perfil> => {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase
     .from("perfis")
-    .select("id, nome_completo, preferencias, cursos(codigo, nome, tipo_graduacao, carga_exigida_horas)")
+    .select("id, nome_completo, formatura, preferencias, cursos(codigo, nome, tipo_graduacao, carga_exigida_horas)")
     .eq("id", user.id)
     .maybeSingle();
   if (error) throw new Error(`Não foi possível carregar seu perfil: ${error.message}`);
@@ -133,6 +135,7 @@ export const perfilAtual = cache(async (): Promise<Perfil> => {
     curso: c
       ? { codigo: c.codigo, nome: c.nome, tipoGraduacao: c.tipo_graduacao, cargaExigidaHoras: Number(c.carga_exigida_horas) }
       : null,
+    formatura: (data?.formatura as string | null) ?? null,
     preferencias: (data?.preferencias as Perfil["preferencias"]) ?? {},
   };
 });

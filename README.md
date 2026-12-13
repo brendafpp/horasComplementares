@@ -11,10 +11,12 @@ Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Su
 ### 1. Criar o projeto no Supabase
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, rode os três arquivos, nesta ordem:
-   1. `supabase/migrations/20261212000000_schema_inicial.sql`, que cria as tabelas, as regras de acesso (RLS) e o bucket privado de certificados;
-   2. `supabase/migrations/20261212010000_permissoes.sql`, que dá ao app permissão de acessar as tabelas (sem ele, aparece “permission denied”);
-   3. `supabase/seed.sql`, que carrega o regulamento 2027.1, os 8 cursos e as 24 categorias.
+2. No **SQL Editor**, rode todos os arquivos de `supabase/migrations/` **em ordem de nome** e, por último, `supabase/seed.sql`:
+   1. `20261212000000_schema_inicial.sql`: tabelas, regras de acesso (RLS) e bucket privado de certificados;
+   2. `20261212010000_permissoes.sql`: permissão do app para acessar as tabelas (sem ele, aparece “permission denied”);
+   3. `20261213000000_semestres.sql`: registro por semestre (Representante de turma e Monitoria);
+   4. `20261213010000_conta_e_formatura.sql`: previsão de formatura e exclusão de conta;
+   5. `seed.sql`: regulamento 2027.1, os 8 cursos e as 24 categorias.
 3. Em **Authentication → URL Configuration**:
    - **Site URL**: `http://localhost:3000` (em produção, o endereço da Vercel);
    - **Redirect URLs**: adicione `http://localhost:3000/auth/confirmar` e, em produção, `https://SEU-DOMINIO/auth/confirmar`.

@@ -47,12 +47,18 @@ export async function entrar(_: EstadoForm, form: FormData): Promise<EstadoForm>
 }
 
 export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoForm> {
-  const valores = { nome: String(form.get("nome") ?? ""), email: String(form.get("email") ?? ""), curso: String(form.get("curso") ?? "") };
+  const valores = {
+    nome: String(form.get("nome") ?? ""),
+    email: String(form.get("email") ?? ""),
+    curso: String(form.get("curso") ?? ""),
+    formatura: String(form.get("formatura") ?? ""),
+  };
   const dados = z
     .object({
       nome: z.string().trim().min(2, "Digite seu nome completo.").max(120),
       email: emailSchema,
       curso: z.string().min(1, "Escolha seu curso: é ele que define quantas horas você precisa."),
+      formatura: z.string().regex(/^\d{4}\.[12]$/, "Escolha o semestre em que você pretende se formar."),
       senha: senhaSchema,
     })
     .safeParse({ ...valores, senha: form.get("senha") });
@@ -64,7 +70,7 @@ export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoFo
     email: dados.data.email,
     password: dados.data.senha,
     options: {
-      data: { nome_completo: dados.data.nome, curso_codigo: dados.data.curso },
+      data: { nome_completo: dados.data.nome, curso_codigo: dados.data.curso, formatura: dados.data.formatura },
       emailRedirectTo: `${await origem()}/auth/confirmar?proximo=/painel`,
     },
   });

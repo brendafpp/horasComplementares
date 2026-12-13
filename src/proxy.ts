@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const ROTAS_PUBLICAS = ["/entrar", "/cadastro", "/recuperar-senha", "/auth"];
+const ROTAS_PUBLICAS = ["/entrar", "/cadastro", "/recuperar-senha", "/auth", "/privacidade"];
 
 /**
  * Renova a sessão do Supabase a cada requisição e manda para /entrar quem não está logado.
