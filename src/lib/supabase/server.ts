@@ -5,8 +5,10 @@ import { supabaseEnv } from "./env";
 
 /** Cliente Supabase para Server Components, Server Actions e Route Handlers. Usa a sessão do usuário (RLS). */
 export async function criarClienteServidor() {
-  const { url, key } = supabaseEnv();
+  // cookies() primeiro: marca a página como dinâmica antes de qualquer outra coisa,
+  // então o build nunca tenta pré-renderizar telas que dependem do usuário.
   const cookieStore = await cookies();
+  const { url, key } = supabaseEnv();
   return createServerClient(url, key, {
     cookies: {
       getAll: () => cookieStore.getAll(),

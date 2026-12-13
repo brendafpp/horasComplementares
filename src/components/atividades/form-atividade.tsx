@@ -9,10 +9,11 @@ import { Ajuda, classeEntrada, MensagemErro, Rotulo } from "@/components/ui/camp
 import { IconeCheck, IconeClipe, IconeX } from "@/components/ui/icones";
 import { Aviso, BarraCategoria, Etiqueta } from "@/components/ui/indicadores";
 import { Modal } from "@/components/ui/modal";
+import { SeletorCategoria } from "./seletor-categoria";
 import { cx } from "@/lib/cx";
 import { hojeISO } from "@/lib/datas";
 import type { Atividade, CategoriaComId } from "@/lib/dados";
-import { simular } from "@/lib/regras/calcular";
+import { calcular, simular } from "@/lib/regras/calcular";
 import { formatarHoras, lerNumero } from "@/lib/regras/formato";
 import type { AtividadeParaCalculo } from "@/lib/regras/tipos";
 import { criarClienteNavegador } from "@/lib/supabase/client";
@@ -89,6 +90,15 @@ export function FormAtividade({
   // O cálculo é barato (dezenas de atividades), então roda a cada digitação sem memorizar.
   const sim = cat ? simular({ categorias, atividades, cargaExigida, nova, inativar: opcao === "inativar" ? marcadas : [] }) : null;
   const simManter = cat ? simular({ categorias, atividades, cargaExigida, nova }) : null;
+
+  // Horas livres de cada categoria sem a atividade em edição, para o seletor.
+  const base = calcular(categorias, atividades.filter((a) => a.id !== novaId), cargaExigida);
+  const infoCategorias = Object.fromEntries(
+    categorias.map((c) => [
+      c.codigo,
+      { ...base.porCategoria[c.codigo], temAtividade: atividades.some((a) => a.categoria === c.codigo && a.status === "ativa" && a.id !== novaId) },
+    ]),
+  );
 
   const resumoAntes = cat && sim ? sim.antes.porCategoria[cat.codigo] : null;
   const conversao = sim?.conversao;
@@ -196,29 +206,16 @@ export function FormAtividade({
 
         <div className="flex flex-col gap-1.5">
           <Rotulo htmlFor={`${uid}-cat`}>Categoria</Rotulo>
-          <select
+          <SeletorCategoria
             id={`${uid}-cat`}
-            value={categoria}
-            onChange={(e) => {
-              setCategoria(e.target.value);
+            categorias={categorias}
+            valor={categoria}
+            info={infoCategorias}
+            aoMudar={(codigo) => {
+              setCategoria(codigo);
               setModalidade("");
             }}
-            className={classeEntrada}
-          >
-            <option value="" disabled>
-              Escolha a categoria do regulamento
-            </option>
-            {categorias.map((c) => {
-              const r = simManter?.antes.porCategoria[c.codigo] ?? null;
-              const usadas = atividades.filter((a) => a.categoria === c.codigo && a.status === "ativa" && a.id !== novaId).length;
-              const livres = r ? r.livres : c.limiteHoras;
-              return (
-                <option key={c.codigo} value={c.codigo}>
-                  {c.nomeCurto} · {livres === 0 && usadas ? "completa" : `${formatarHoras(livres)} livres`}
-                </option>
-              );
-            })}
-          </select>
+          />
           {cat && resumoAntes && (
             <div className="flex flex-wrap items-center gap-2 text-[13px]">
               <Etiqueta>{rotuloRegra(cat)}</Etiqueta>

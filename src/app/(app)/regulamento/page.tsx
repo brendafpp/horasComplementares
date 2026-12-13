@@ -16,7 +16,7 @@ function comoConta(c: Categoria) {
 }
 
 export default async function PaginaRegulamento() {
-  const [{ categorias, resumo, perfil }, cursos] = await Promise.all([contexto(), listarCursos()]);
+  const [{ categorias, resumo }, cursos] = await Promise.all([contexto(), listarCursos()]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -30,26 +30,6 @@ export default async function PaginaRegulamento() {
         </Aviso>
       </div>
 
-      <section aria-labelledby="t-gerais" className="grid gap-4 md:grid-cols-3">
-        <h2 id="t-gerais" className="sr-only">
-          Regras gerais
-        </h2>
-        <div className="rounded-lg border-2 border-grafite bg-papel p-5">
-          <p className="font-display text-sm font-medium text-grafite-700">Carga exigida</p>
-          <p className="mt-1 font-display text-3xl font-bold">120h · 90h</p>
-          <p className="mt-1 text-sm text-grafite-700">Bacharelados e tecnológicos, respectivamente.</p>
-        </div>
-        <div className="rounded-lg border-2 border-grafite bg-papel p-5">
-          <p className="font-display text-sm font-medium text-grafite-700">Proporção</p>
-          <p className="mt-1 font-display text-3xl font-bold">1h = 1h</p>
-          <p className="mt-1 text-sm text-grafite-700">Regra geral. As exceções estão nas observações de cada categoria.</p>
-        </div>
-        <div className="rounded-lg border-2 border-grafite bg-lima p-5">
-          <p className="font-display text-sm font-medium">Seu curso</p>
-          <p className="mt-1 font-display text-3xl font-bold">{perfil.curso ? formatarHoras(perfil.curso.cargaExigidaHoras) : "—"}</p>
-          <p className="mt-1 text-sm">{perfil.curso?.nome ?? "Defina seu curso no perfil."}</p>
-        </div>
-      </section>
 
 
       <ol className="flex flex-col gap-3">
