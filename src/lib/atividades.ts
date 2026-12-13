@@ -14,5 +14,6 @@ export function paraPrevia(atividades: Atividade[]) {
     quantidade: a.quantidade,
     horasEstimadasPorUnidade: a.horasEstimadasPorUnidade,
     modalidade: a.modalidade,
+    semestres: a.semestres,
   }));
 }

@@ -179,7 +179,8 @@ export const REGULAMENTO_2027_1: Regulamento = {
       nome: "Atuação como representante de turma (mínimo 6 meses)",
       nomeCurto: "Representante de turma",
       limiteHoras: 20,
-      regra: { tipo: "por_periodo", mesesPorPeriodo: 6, horasPorPeriodo: 10 },
+      // Cada semestre letivo de atuação conta como um período de 6 meses (decisão de 13/12/2026).
+      regra: { tipo: "por_semestre", horasPorSemestre: 10 },
       comprovacao: "Declaração da School com assinatura do/a coordenador/a do curso",
       observacoes: "Para cada 6 meses de atuação como representante de turma, equivale a 10h de atividades complementares.",
       selos: [],

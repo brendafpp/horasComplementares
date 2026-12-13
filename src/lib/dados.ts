@@ -147,6 +147,7 @@ type LinhaAtividade = {
   quantidade: number | null;
   horas_estimadas_unidade: number | null;
   modalidade: string | null;
+  semestres: string[] | null;
   observacoes: string | null;
   status: "ativa" | "inativa";
   inativada_em: string | null;
@@ -163,7 +164,7 @@ export const listarAtividades = cache(async (): Promise<Atividade[]> => {
   const { data, error } = await supabase
     .from("atividades")
     .select(
-      "id, nome, categoria_id, data_inicio, data_fim, horas_realizadas, quantidade, horas_estimadas_unidade, modalidade, observacoes, status, inativada_em, criado_em, categorias(codigo), certificados(id, caminho, nome_original, mime, tamanho_bytes, enviado_em)",
+      "id, nome, categoria_id, data_inicio, data_fim, horas_realizadas, quantidade, horas_estimadas_unidade, modalidade, semestres, observacoes, status, inativada_em, criado_em, categorias(codigo), certificados(id, caminho, nome_original, mime, tamanho_bytes, enviado_em)",
     )
     .order("criado_em");
   if (error) throw new Error(`Não foi possível carregar suas atividades: ${error.message}`);
@@ -183,6 +184,7 @@ export const listarAtividades = cache(async (): Promise<Atividade[]> => {
       quantidade: a.quantidade,
       horasEstimadasPorUnidade: a.horas_estimadas_unidade === null ? null : Number(a.horas_estimadas_unidade),
       modalidade: a.modalidade,
+      semestres: a.semestres,
       observacoes: a.observacoes,
       inativadaEm: a.inativada_em,
       certificado: cert

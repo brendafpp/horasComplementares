@@ -1,4 +1,5 @@
 import { formatarHoras as h, pluralizar } from "./formato";
+import { semestreValido } from "./semestres";
 import {
   LIMIAR_PERTO_DO_LIMITE,
   type AtividadeParaCalculo,
@@ -93,6 +94,20 @@ export function converter(categoria: Categoria, entrada: EntradaAtividade): Conv
           ? `Menos de ${regra.mesesPorPeriodo} meses completos: o mínimo da categoria ainda não foi atingido, então conta 0h.`
           : `Períodos completos: ${pluralizar(meses, "mês", "meses")} = ${pluralizar(periodos, "período", "períodos")} de ${regra.mesesPorPeriodo} meses × ${h(regra.horasPorPeriodo)} = ${h(convertidas)}.`;
       return { valida: true, horasConvertidas: convertidas, realizado, passos: [passo] };
+    }
+
+    case "por_semestre": {
+      const lista = [...new Set((entrada.semestres ?? []).filter(semestreValido))].sort();
+      const n = lista.length;
+      const realizado = { valor: String(n), rotulo: n === 1 ? "semestre" : "semestres" };
+      if (n === 0) return invalida("Marque pelo menos um semestre de atuação.", realizado);
+      const convertidas = n * regra.horasPorSemestre;
+      return {
+        valida: true,
+        horasConvertidas: convertidas,
+        realizado,
+        passos: [`Semestres de atuação: ${lista.join(", ")} = ${pluralizar(n, "semestre", "semestres")} × ${h(regra.horasPorSemestre)} = ${h(convertidas)}.`],
+      };
     }
 
     case "fixa":

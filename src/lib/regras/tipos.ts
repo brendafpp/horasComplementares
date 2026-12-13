@@ -3,7 +3,7 @@
  * Este módulo não depende de React nem de Supabase: roda igual no servidor, no navegador e nos testes.
  */
 
-export type TipoRegra = "proporcional" | "por_unidade" | "por_periodo" | "fixa";
+export type TipoRegra = "proporcional" | "por_unidade" | "por_periodo" | "por_semestre" | "fixa";
 
 export type Selo = "estimativa" | "nde";
 
@@ -28,6 +28,8 @@ export type Regra =
       modalidades?: Modalidade[];
     }
   | { tipo: "por_periodo"; mesesPorPeriodo: number; horasPorPeriodo: number }
+  /** Cada semestre letivo marcado (ex.: 2025.1) vale um período. */
+  | { tipo: "por_semestre"; horasPorSemestre: number }
   | { tipo: "fixa"; horas: number };
 
 export type Categoria = {
@@ -68,6 +70,8 @@ export type EntradaAtividade = {
   dataInicio?: string | null;
   dataFim?: string | null;
   modalidade?: string | null;
+  /** Semestres letivos no formato AAAA.1 / AAAA.2. */
+  semestres?: string[] | null;
 };
 
 export type Conversao = {

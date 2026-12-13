@@ -38,7 +38,9 @@ export default async function PaginaAtividade({ params }: { params: Promise<{ id
           {categoria?.selos.includes("nde") && <Etiqueta tipo="info">sujeita à análise do NDE</Etiqueta>}
         </div>
         <h1 className="text-[28px] font-bold tracking-tight quebra-tudo lg:text-[40px]">{atividade.nome}</h1>
-        <p className="text-grafite-700">{formatarPeriodo(atividade.dataInicio ?? "", atividade.dataFim)}</p>
+        <p className="text-grafite-700">
+          {atividade.semestres?.length ? `Semestres: ${atividade.semestres.join(", ")}` : formatarPeriodo(atividade.dataInicio ?? "", atividade.dataFim)}
+        </p>
       </div>
 
       {inativa && (

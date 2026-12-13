@@ -12,6 +12,7 @@ import { Modal } from "@/components/ui/modal";
 import { SeletorCategoria } from "./seletor-categoria";
 import { cx } from "@/lib/cx";
 import { hojeISO } from "@/lib/datas";
+import { listarSemestres, periodoDosSemestres } from "@/lib/regras/semestres";
 import type { Atividade, CategoriaComId } from "@/lib/dados";
 import { calcular, simular } from "@/lib/regras/calcular";
 import { formatarHoras, lerNumero } from "@/lib/regras/formato";
@@ -62,6 +63,7 @@ export function FormAtividade({
   const [modalidade, setModalidade] = useState(inicial?.modalidade ?? "");
   const [dataInicio, setDataInicio] = useState(inicial?.dataInicio ?? hojeISO());
   const [dataFim, setDataFim] = useState(inicial?.dataFim ?? "");
+  const [semestres, setSemestres] = useState<string[]>(inicial?.semestres ?? []);
   const [observacoes, setObservacoes] = useState(inicial?.observacoes ?? "");
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [erroArquivo, setErroArquivo] = useState("");
@@ -74,14 +76,17 @@ export function FormAtividade({
   const cat = categorias.find((c) => c.codigo === categoria);
   const regra = cat?.regra;
   const periodo = regra?.tipo === "por_periodo";
+  const porSemestre = regra?.tipo === "por_semestre";
+  const periodoSemestres = periodoDosSemestres(semestres);
 
   const entrada = {
     horasRealizadas: lerNumero(horas),
     quantidade,
     horasEstimadasPorUnidade: lerNumero(estimada),
     modalidade: modalidade || null,
-    dataInicio: dataInicio || null,
-    dataFim: dataFim || null,
+    dataInicio: porSemestre ? (periodoSemestres?.inicio ?? null) : dataInicio || null,
+    dataFim: porSemestre ? (periodoSemestres?.fim ?? null) : dataFim || null,
+    semestres: porSemestre ? semestres : null,
   };
 
   const novaId = inicial?.id ?? "nova";
@@ -139,8 +144,9 @@ export function FormAtividade({
         id: inicial?.id,
         nome,
         categoria,
-        dataInicio,
-        dataFim: dataFim || null,
+        dataInicio: entrada.dataInicio ?? dataInicio,
+        dataFim: entrada.dataFim,
+        semestres: entrada.semestres,
         horasRealizadas: entrada.horasRealizadas,
         quantidade: regra?.tipo === "por_unidade" ? quantidade : null,
         horasEstimadasPorUnidade: entrada.horasEstimadasPorUnidade,
@@ -342,7 +348,37 @@ export function FormAtividade({
           </div>
         )}
 
-        {cat && (
+        {regra?.tipo === "por_semestre" && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 font-display text-sm font-medium">Semestres em que você atuou</legend>
+            <div className="flex flex-wrap gap-2">
+              {listarSemestres(hojeISO()).map((s) => {
+                const marcado = semestres.includes(s);
+                return (
+                  <label
+                    key={s}
+                    className={cx(
+                      "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border-2 px-3.5 font-display text-[15px] font-bold transition-colors focus-within:outline-3 focus-within:outline-violeta-tinta",
+                      marcado ? "border-grafite bg-lima" : "border-grafite bg-white hover:bg-lavanda-claro",
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={marcado}
+                      onChange={(e) => setSemestres((l) => (e.target.checked ? [...l, s] : l.filter((x) => x !== s)))}
+                    />
+                    {marcado && <IconeCheck tamanho={14} />}
+                    {s}
+                  </label>
+                );
+              })}
+            </div>
+            <Ajuda>Cada semestre marcado vale {formatarHoras(regra.horasPorSemestre)}.</Ajuda>
+          </fieldset>
+        )}
+
+        {cat && !porSemestre && (
           <div className="flex flex-wrap gap-3">
             <div className="flex flex-col gap-1.5">
               <Rotulo htmlFor={`${uid}-ini`}>{periodo ? "Início" : "Data de realização"}</Rotulo>
@@ -569,5 +605,6 @@ function rotuloRegra(c: CategoriaComId) {
   if (r.tipo === "proporcional") return r.fator === 1 ? "Conta hora a hora" : "Cada 1h conta 30 min";
   if (r.tipo === "por_unidade") return r.variavel ? `Até ${formatarHoras(r.horasPorUnidade)} por ${r.unidade}` : `${formatarHoras(r.horasPorUnidade)} por ${r.unidade}`;
   if (r.tipo === "por_periodo") return `${formatarHoras(r.horasPorPeriodo)} a cada ${r.mesesPorPeriodo} meses`;
+  if (r.tipo === "por_semestre") return `${formatarHoras(r.horasPorSemestre)} por semestre`;
   return "Valor fixo";
 }

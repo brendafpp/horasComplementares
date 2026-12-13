@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { listarAtividades, listarCategorias, perfilAtual, usuarioAtual } from "@/lib/dados";
 import { calcular, converter } from "@/lib/regras/calcular";
+import { periodoDosSemestres } from "@/lib/regras/semestres";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 const TIPOS_ACEITOS = ["application/pdf", "image/jpeg", "image/png"] as const;
@@ -24,6 +25,7 @@ const esquemaAtividade = z.object({
   quantidade: z.number().int().positive().max(100).nullable().optional(),
   horasEstimadasPorUnidade: z.number().positive().max(1000).nullable().optional(),
   modalidade: z.string().max(40).nullable().optional(),
+  semestres: z.array(z.string().regex(/^\d{4}\.[12]$/, "Semestre inválido.")).max(30).nullable().optional(),
   observacoes: z.string().max(2000, "Use no máximo 2.000 caracteres.").nullable().optional(),
   inativar: z.array(z.string().uuid()).max(100).default([]),
 });
@@ -59,12 +61,16 @@ export async function salvarAtividade(dados: DadosAtividade): Promise<ResultadoS
   }
 
   const regra = categoria.regra;
+  // Por semestre: as datas vêm dos semestres marcados, não do que o navegador mandou.
+  const semestres = regra.tipo === "por_semestre" ? [...new Set(d.semestres ?? [])].sort() : null;
+  const periodoSem = semestres ? periodoDosSemestres(semestres) : null;
   // Grava só os campos que a regra da categoria usa.
   const linha = {
     nome: d.nome,
     categoria_id: categoria.id,
-    data_inicio: d.dataInicio,
-    data_fim: d.dataFim || null,
+    data_inicio: periodoSem?.inicio ?? d.dataInicio,
+    data_fim: periodoSem ? periodoSem.fim : d.dataFim || null,
+    semestres,
     horas_realizadas: regra.tipo === "proporcional" ? d.horasRealizadas : null,
     quantidade: regra.tipo === "por_unidade" ? d.quantidade : null,
     horas_estimadas_unidade: regra.tipo === "por_unidade" && regra.variavel ? d.horasEstimadasPorUnidade : null,

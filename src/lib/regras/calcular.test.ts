@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calcular, converter, mesesCompletos, simular } from "./calcular";
 import { formatarHoras, lerNumero } from "./formato";
+import { listarSemestres, periodoDosSemestres } from "./semestres";
 import { REGULAMENTO_2027_1 } from "./regulamento-2027-1";
 import type { AtividadeParaCalculo } from "./tipos";
 
@@ -90,8 +91,28 @@ describe("converter", () => {
     expect(converter(estagio, { dataInicio: "2026-05-01", dataFim: "2026-01-01" }).valida).toBe(false);
   });
 
+  it("por semestre: representante de turma vale 10h por semestre marcado", () => {
+    const rep = cat("representante-de-turma");
+    expect(converter(rep, { semestres: ["2025.1", "2025.2"] }).horasConvertidas).toBe(20);
+    expect(converter(rep, { semestres: ["2025.1", "2025.1"] }).horasConvertidas).toBe(10);
+    expect(converter(rep, { semestres: [] }).valida).toBe(false);
+  });
+
   it("fixa: portfólio vale 15h", () => {
     expect(converter(cat("portfolio"), {}).horasConvertidas).toBe(15);
+  });
+});
+
+describe("semestres", () => {
+  it("lista de 2023.1 até o semestre atual, do mais recente", () => {
+    const l = listarSemestres("2026-12-13");
+    expect(l[0]).toBe("2026.2");
+    expect(l[l.length - 1]).toBe("2023.1");
+    expect(l).toHaveLength(8);
+    expect(listarSemestres("2026-03-01")[0]).toBe("2026.1");
+  });
+  it("converte semestres em datas", () => {
+    expect(periodoDosSemestres(["2025.2", "2025.1"])).toEqual({ inicio: "2025-01-01", fim: "2025-12-31" });
   });
 });
 

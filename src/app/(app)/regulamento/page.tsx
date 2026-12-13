@@ -12,6 +12,7 @@ function comoConta(c: Categoria) {
   if (r.tipo === "proporcional") return r.fator === 1 ? "Cada 1h realizada conta 1h" : "Cada 1h de evento conta 30 min";
   if (r.tipo === "por_unidade") return r.variavel ? `Até ${formatarHoras(r.horasPorUnidade)} por ${r.unidade}` : `${formatarHoras(r.horasPorUnidade)} por ${r.unidade}`;
   if (r.tipo === "por_periodo") return `${formatarHoras(r.horasPorPeriodo)} a cada ${r.mesesPorPeriodo} meses completos`;
+  if (r.tipo === "por_semestre") return `${formatarHoras(r.horasPorSemestre)} por semestre de atuação`;
   return `${formatarHoras(r.horas)}, uma única vez`;
 }
 
