@@ -449,7 +449,7 @@ export function FormAtividade({
                 <IconeCheck tamanho={18} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium break-words">{arquivo.name}</p>
+                <p className="text-sm font-medium quebra-tudo">{arquivo.name}</p>
                 <p className="text-[13px] text-grafite-500">{(arquivo.size / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB · sobe ao salvar</p>
               </div>
               <button type="button" aria-label="Remover arquivo" onClick={() => setArquivo(null)} className="inline-flex size-11 items-center justify-center rounded-md hover:bg-lavanda-claro">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/lib/cx";
-import { IconeLista, IconeLivro, IconeMais, IconePainel, IconePerfil } from "./ui/icones";
+import { IconeAjuda, IconeLista, IconeLivro, IconeMais, IconePainel, IconePerfil } from "./ui/icones";
 import { MarcaCompacta } from "./ui/marca";
 
 const itens = [
@@ -32,7 +32,7 @@ export function NavegacaoLateral({ curso }: { curso: string }) {
       >
         <IconeMais tamanho={18} /> Nova atividade
       </Link>
-      {itens.map(({ href, rotulo, Icone }) => {
+      {[...itens.slice(0, 3), { href: "/como-usar", rotulo: "Como usar", curto: "Como usar", Icone: IconeAjuda }, itens[3]].map(({ href, rotulo, Icone }) => {
         const atual = ativo(caminho, href);
         return (
           <Link

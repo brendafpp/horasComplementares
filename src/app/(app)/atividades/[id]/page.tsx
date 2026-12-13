@@ -37,7 +37,7 @@ export default async function PaginaAtividade({ params }: { params: Promise<{ id
           {categoria?.selos.includes("estimativa") && <Etiqueta tipo="alerta">estimativa · depende do coordenador</Etiqueta>}
           {categoria?.selos.includes("nde") && <Etiqueta tipo="info">sujeita à análise do NDE</Etiqueta>}
         </div>
-        <h1 className="text-[28px] font-bold tracking-tight break-words lg:text-[40px]">{atividade.nome}</h1>
+        <h1 className="text-[28px] font-bold tracking-tight quebra-tudo lg:text-[40px]">{atividade.nome}</h1>
         <p className="text-grafite-700">{formatarPeriodo(atividade.dataInicio ?? "", atividade.dataFim)}</p>
       </div>
 
@@ -99,7 +99,7 @@ export default async function PaginaAtividade({ params }: { params: Promise<{ id
                     {cert.mime === "application/pdf" ? "PDF" : "IMG"}
                   </span>
                   <div className="min-w-0">
-                    <p className="font-medium break-words">{cert.nomeOriginal}</p>
+                    <p className="font-medium quebra-tudo">{cert.nomeOriginal}</p>
                     <p className="text-[13px] text-grafite-500">
                       {(cert.tamanhoBytes / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB · enviado em {formatarData(cert.enviadoEm.slice(0, 10))}
                     </p>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BotaoLink } from "@/components/ui/botao";
 import { IconeMais } from "@/components/ui/icones";
-import { Aviso, BarraCategoria, BarraGeral, Etiqueta, EtiquetaComprovante, EtiquetaSituacao, EstadoVazio } from "@/components/ui/indicadores";
+import { Aviso, BarraCategoria, BarraGeral, Etiqueta, EtiquetaComprovante, EtiquetaSituacao } from "@/components/ui/indicadores";
 import { LogoO } from "@/components/ui/marca";
 import { contexto } from "@/lib/dados";
 import { diaEMes } from "@/lib/datas";
@@ -113,16 +113,7 @@ export default async function PaginaPainel() {
       </section>
 
       {atividades.length === 0 ? (
-        <EstadoVazio
-          titulo="Sua contagem começa no primeiro certificado"
-          acao={
-            <BotaoLink href="/atividades/nova" variante="destaque">
-              <IconeMais tamanho={18} /> Adicionar primeira atividade
-            </BotaoLink>
-          }
-        >
-          Cadastre uma palestra, um curso ou uma monitoria. O sistema faz a conta e mostra quanto falta para fechar as horas do seu curso.
-        </EstadoVazio>
+        <PrimeirosPassos />
       ) : (
         <>
           <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
@@ -290,5 +281,40 @@ function Rosca({ fatias, categorias }: { fatias: { nome: string; horas: number; 
         {categorias === 1 ? "categoria" : "categorias"}
       </text>
     </svg>
+  );
+}
+
+function PrimeirosPassos() {
+  const passos = [
+    { titulo: "Escolha a categoria", texto: "Cada atividade entra numa categoria do regulamento, com seu próprio limite." },
+    { titulo: "Informe o que fez", texto: "Horas, quantidade ou período. O sistema calcula na hora quanto conta." },
+    { titulo: "Anexe o certificado", texto: "Ele fica guardado junto da atividade, sempre à mão." },
+  ];
+  return (
+    <section aria-labelledby="t-primeiros" className="flex flex-col gap-5 rounded-lg border-2 border-dashed border-grafite bg-papel p-5 sm:p-7">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-display text-sm font-bold text-violeta-tinta">Primeiro acesso</p>
+          <h2 id="t-primeiros" className="text-[26px] font-bold">Sua contagem começa no primeiro certificado</h2>
+        </div>
+        <Link href="/como-usar" className="font-display text-sm font-bold text-violeta-tinta underline underline-offset-4">
+          Ver o guia completo
+        </Link>
+      </div>
+      <ol className="grid gap-3 md:grid-cols-3">
+        {passos.map((p, i) => (
+          <li key={p.titulo} className="flex gap-3 rounded-md border-2 border-grafite bg-white p-4">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-md border-2 border-grafite bg-lima font-display font-bold">{i + 1}</span>
+            <div>
+              <h3 className="font-bold">{p.titulo}</h3>
+              <p className="mt-0.5 text-sm leading-relaxed text-grafite-700">{p.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <BotaoLink href="/atividades/nova" variante="destaque" className="self-start">
+        <IconeMais tamanho={18} /> Adicionar primeira atividade
+      </BotaoLink>
+    </section>
   );
 }

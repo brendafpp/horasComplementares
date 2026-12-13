@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { NavegacaoInferior, NavegacaoLateral } from "@/components/navegacao";
+import { IconeAjuda } from "@/components/ui/icones";
 import { LogoO } from "@/components/ui/marca";
 import { Notificacao } from "@/components/ui/notificacao";
 import { perfilAtual } from "@/lib/dados";
@@ -25,6 +26,9 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
               <br />
               Complementares
             </span>
+          </Link>
+          <Link href="/como-usar" className="inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 border-grafite bg-papel px-3 font-display text-sm font-bold">
+            <IconeAjuda tamanho={18} /> Como usar
           </Link>
         </header>
         <main id="conteudo" className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-4 pb-32 sm:px-6 lg:px-12 lg:pt-10 lg:pb-12">
