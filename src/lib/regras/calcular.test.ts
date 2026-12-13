@@ -66,7 +66,8 @@ describe("converter", () => {
     expect(r.erro).toBeTruthy();
   });
 
-  it("por unidade: monitoria vale 15h por semestre", () => {
+  it("monitoria: 15h por semestre marcado (e registros antigos por quantidade)", () => {
+    expect(converter(cat("monitoria"), { semestres: ["2025.1", "2025.2"] }).horasConvertidas).toBe(30);
     expect(converter(cat("monitoria"), { quantidade: 2 }).horasConvertidas).toBe(30);
   });
 

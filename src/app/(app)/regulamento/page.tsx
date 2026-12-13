@@ -24,7 +24,7 @@ export default async function PaginaRegulamento() {
       <div className="flex flex-col gap-3">
         <h1 className="text-[28px] font-bold tracking-tight lg:text-[40px]">Regulamento</h1>
         <p className="max-w-3xl text-[17px] leading-relaxed text-grafite-700">
-          As regras de Atividades Complementares da CESAR School, direto do Manual do Estudante, sem precisar abrir o PDF. São elas que o sistema usa nos cálculos.
+          As regras de Atividades Complementares da CESAR School, retiradas do Manual do Estudante.
         </p>
         <Aviso tipo="info" titulo="Este guia é informativo.">
           Ter uma atividade registrada aqui não significa que ela será aceita: quem valida é a instituição. Em caso de dúvida, vale o documento oficial.
@@ -42,7 +42,7 @@ export default async function PaginaRegulamento() {
                 <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-5">
                   <span className="flex size-8 items-center justify-center rounded-md border-2 border-grafite bg-lavanda font-display text-sm font-bold">{i + 1}</span>
                   <span className="flex min-w-0 flex-col">
-                    <span className="font-display text-[17px] leading-snug font-bold">{c.nome}</span>
+                    <span className="font-display text-[17px] leading-snug font-bold">{c.nomeCurto}</span>
                     <span className="text-[13px] text-grafite-700">{comoConta(c)}</span>
                   </span>
                   <span className="text-right">
@@ -51,6 +51,11 @@ export default async function PaginaRegulamento() {
                   </span>
                 </summary>
                 <div className="grid gap-5 border-t-2 border-grafite px-4 py-5 sm:px-5 md:grid-cols-2">
+                  {c.nome !== c.nomeCurto && (
+                    <p className="text-sm text-grafite-700 md:col-span-2">
+                      <b className="text-grafite">Nome no regulamento:</b> {c.nome}
+                    </p>
+                  )}
                   <div className="flex flex-col gap-1.5">
                     <h3 className="text-sm font-bold">Comprovação exigida</h3>
                     <p className="text-[15px] leading-relaxed text-grafite-700">{c.comprovacao}</p>

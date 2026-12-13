@@ -98,6 +98,17 @@ export function converter(categoria: Categoria, entrada: EntradaAtividade): Conv
 
     case "por_semestre": {
       const lista = [...new Set((entrada.semestres ?? []).filter(semestreValido))].sort();
+      // Registros antigos (de antes da escolha por semestre) guardaram só a quantidade.
+      if (lista.length === 0 && (entrada.quantidade ?? 0) > 0) {
+        const q = Math.floor(entrada.quantidade!);
+        const convertidas = q * regra.horasPorSemestre;
+        return {
+          valida: true,
+          horasConvertidas: convertidas,
+          realizado: { valor: String(q), rotulo: q === 1 ? "semestre" : "semestres" },
+          passos: [`${pluralizar(q, "semestre", "semestres")} × ${h(regra.horasPorSemestre)} = ${h(convertidas)}. Edite a atividade para marcar quais semestres foram.`],
+        };
+      }
       const n = lista.length;
       const realizado = { valor: String(n), rotulo: n === 1 ? "semestre" : "semestres" };
       if (n === 0) return invalida("Marque pelo menos um semestre de atuação.", realizado);

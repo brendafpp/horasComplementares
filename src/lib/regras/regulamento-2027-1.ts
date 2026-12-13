@@ -28,7 +28,8 @@ export const REGULAMENTO_2027_1: Regulamento = {
       nome: "Atividade de monitoria",
       nomeCurto: "Monitoria",
       limiteHoras: 30,
-      regra: { tipo: "por_unidade", horasPorUnidade: 15, unidade: "monitoria semestral", unidadePlural: "monitorias semestrais" },
+      // Registrada por semestre letivo: cada semestre marcado é uma monitoria semestral (decisão de 13/12/2026).
+      regra: { tipo: "por_semestre", horasPorSemestre: 15 },
       comprovacao: "Declaração de monitoria.",
       observacoes:
         "Cada monitoria semestral contabiliza com 15h de Atividades Complementares. Monitorias externas em outros projetos e instituições poderão ser contabilizadas desde que tenham ocorrido no mesmo tempo do curso e sejam relacionadas a área do curso do estudante.",

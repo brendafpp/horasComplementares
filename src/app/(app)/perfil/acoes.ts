@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { listarCursos, usuarioAtual } from "@/lib/dados";
+import { listarCursos, perfilAtual, usuarioAtual } from "@/lib/dados";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { EstadoForm } from "@/app/(auth)/acoes";
 
@@ -22,7 +22,7 @@ export async function salvarPerfil(_: EstadoForm, form: FormData): Promise<Estad
   const supabase = await criarClienteServidor();
   const { error } = await supabase
     .from("perfis")
-    .update({ nome_completo: d.data.nome, curso_codigo: d.data.curso, preferencias: { reduzirMovimento: d.data.reduzirMovimento } })
+    .update({ nome_completo: d.data.nome, curso_codigo: d.data.curso, preferencias: { ...(await perfilAtual()).preferencias, reduzirMovimento: d.data.reduzirMovimento } })
     .eq("id", user.id);
   if (error) return { erro: "Não foi possível salvar agora. Tente de novo." };
   revalidatePath("/", "layout");

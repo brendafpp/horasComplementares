@@ -6,6 +6,7 @@ import { IconeMais } from "@/components/ui/icones";
 import { Aviso, BarraCategoria, BarraGeral, Etiqueta, EtiquetaComprovante, EtiquetaSituacao } from "@/components/ui/indicadores";
 import { LogoO } from "@/components/ui/marca";
 import { contexto } from "@/lib/dados";
+import { MarcarBoasVindas } from "./marcar-boas-vindas";
 import { diaEMes } from "@/lib/datas";
 import { formatarHoras } from "@/lib/regras/formato";
 
@@ -52,6 +53,8 @@ export default async function PaginaPainel() {
   ];
 
   const pct = Math.round(resumo.percentual * 100);
+  // Primeiro acesso: aparece até a pessoa voltar ao painel uma segunda vez ou cadastrar a primeira atividade.
+  const boasVindas = atividades.length === 0 && !perfil.preferencias.boasVindasVistas;
 
   return (
     <div className="flex flex-col gap-9">
@@ -67,6 +70,13 @@ export default async function PaginaPainel() {
           {perfil.curso.tipoGraduacao === "bacharelado" ? "Bacharelado" : "Tecnológico"} · {perfil.curso.nome}
         </Etiqueta>
       </div>
+
+      {boasVindas && (
+        <>
+          <PrimeirosPassos />
+          <MarcarBoasVindas />
+        </>
+      )}
 
       {/* Bloco principal: as horas como protagonistas */}
       <section aria-labelledby="t-total" className="grid overflow-hidden rounded-lg border-[3px] border-grafite bg-papel shadow-dura-lg md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -113,7 +123,19 @@ export default async function PaginaPainel() {
       </section>
 
       {atividades.length === 0 ? (
-        <PrimeirosPassos />
+        !boasVindas && (
+          <Aviso
+            tipo="info"
+            titulo="Nenhuma atividade cadastrada ainda."
+            acao={
+              <BotaoLink href="/atividades/nova" variante="destaque">
+                <IconeMais tamanho={18} /> Adicionar atividade
+              </BotaoLink>
+            }
+          >
+            Assim que você registrar a primeira, as horas por categoria e a distribuição aparecem aqui.
+          </Aviso>
+        )
       ) : (
         <>
           <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">

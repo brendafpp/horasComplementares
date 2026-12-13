@@ -33,7 +33,7 @@ export type Perfil = {
   nomeCompleto: string;
   primeiroNome: string;
   curso: Curso | null;
-  preferencias: { reduzirMovimento?: boolean };
+  preferencias: { reduzirMovimento?: boolean; boasVindasVistas?: boolean };
 };
 
 type LinhaCategoria = {
