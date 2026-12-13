@@ -414,10 +414,10 @@ export function FormAtividade({
         </div>
 
         {cat && (
-          <details className="rounded-lg border-2 border-grafite bg-papel px-[18px] py-3.5 open:pb-4 [&_summary]:list-none" open>
+          <details className="group rounded-lg border-2 border-grafite bg-papel px-[18px] py-3.5 open:pb-4 [&_summary]:list-none">
             <summary className="flex min-h-7 cursor-pointer items-center justify-between font-display text-[15px] font-bold">
               O que o regulamento diz sobre esta categoria
-              <span aria-hidden="true">▾</span>
+              <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
             </summary>
             <div className="mt-3 flex flex-col gap-2.5 text-sm leading-relaxed text-grafite-700">
               <p>
